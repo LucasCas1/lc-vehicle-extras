@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Controles do Veículo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="panel">
+
+    <!-- HEADER -->
+    <div class="header">
+        <span class="title">Controles do Veículo</span>
+        <span class="close">ESC</span>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="vehicle-info">
+        <span id="vehicle-model">---</span>
+        <span id="vehicle-class">---</span>
+    </div>
+
+    <!-- GRID -->
+    <div class="main-grid">
+
+        <!-- WINDOWS -->
+        <div class="card">
+            <div class="card-title">Janelas</div>
+            <div class="card-grid">
+                <div class="icon-btn" id="win-fl">
+                    <svg class="icon" viewBox="0 0 478 478">
+                        <path
+                            d="M464.301,147.426c-10.456-11.878-25.536-18.69-41.373-18.69H271.887c-37.079,0-72.166,14.214-98.798,40.025L2.737,333.874
+                            c-2.633,2.551-3.454,6.444-2.078,9.841c1.377,3.398,4.676,5.621,8.342,5.621h440.57c4.532,0,8.357-3.37,8.929-7.866l19.132-150.646
+                            C479.629,175.123,474.769,159.303,464.301,147.426z M68.468,331.336l59.246-57.423v57.423H68.468z M145.714,331.336v-74.869
+                            l57.951-56.168c18.388-17.822,42.617-27.637,68.225-27.637h64.883v73.386c0,3.069,1.564,5.927,4.149,7.581
+                            c2.584,1.654,5.833,1.878,8.622,0.59c16.233-7.492,34.552-8.623,51.583-3.185l23.619,7.542l-9.239,72.76H145.714z M434.053,185.287
+                            l-6.127,48.25l-60.874-60.875h55.878c3.266,0,6.254,1.35,8.413,3.8S434.465,182.047,434.053,185.287z M354.773,185.838
+                            l46.534,46.535c-15.38-3.893-31.401-3.612-46.534,0.746V185.838z M459.775,188.555l-18.134,142.781h-7.989l18.258-143.782
+                            c1.056-8.319-1.518-16.699-7.062-22.991s-13.533-9.901-21.919-9.901H271.89c-30.31,0-58.987,11.617-80.752,32.712L42.606,331.336
+                            H31.217l154.399-149.65c23.255-22.538,53.894-34.95,86.27-34.95h151.041c10.667,0,20.822,4.586,27.865,12.587
+                            C457.846,167.326,461.121,177.98,459.775,188.555z"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="24"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </div>
+                <div class="icon-btn" id="win-fr">
+                    <svg class="icon" viewBox="0 0 478 478">
+                        <path
+                            d="M464.301,147.426c-10.456-11.878-25.536-18.69-41.373-18.69H271.887c-37.079,0-72.166,14.214-98.798,40.025L2.737,333.874
+                            c-2.633,2.551-3.454,6.444-2.078,9.841c1.377,3.398,4.676,5.621,8.342,5.621h440.57c4.532,0,8.357-3.37,8.929-7.866l19.132-150.646
+                            C479.629,175.123,474.769,159.303,464.301,147.426z M68.468,331.336l59.246-57.423v57.423H68.468z M145.714,331.336v-74.869
+                            l57.951-56.168c18.388-17.822,42.617-27.637,68.225-27.637h64.883v73.386c0,3.069,1.564,5.927,4.149,7.581
+                            c2.584,1.654,5.833,1.878,8.622,0.59c16.233-7.492,34.552-8.623,51.583-3.185l23.619,7.542l-9.239,72.76H145.714z M434.053,185.287
+                            l-6.127,48.25l-60.874-60.875h55.878c3.266,0,6.254,1.35,8.413,3.8S434.465,182.047,434.053,185.287z M354.773,185.838
+                            l46.534,46.535c-15.38-3.893-31.401-3.612-46.534,0.746V185.838z M459.775,188.555l-18.134,142.781h-7.989l18.258-143.782
+                            c1.056-8.319-1.518-16.699-7.062-22.991s-13.533-9.901-21.919-9.901H271.89c-30.31,0-58.987,11.617-80.752,32.712L42.606,331.336
+                            H31.217l154.399-149.65c23.255-22.538,53.894-34.95,86.27-34.95h151.041c10.667,0,20.822,4.586,27.865,12.587
+                            C457.846,167.326,461.121,177.98,459.775,188.555z"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="24"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </div>
+                <div class="icon-btn" id="win-rl">
+                    <svg class="icon" viewBox="0 0 478 478">
+                        <path
+                            d="M464.301,147.426c-10.456-11.878-25.536-18.69-41.373-18.69H271.887c-37.079,0-72.166,14.214-98.798,40.025L2.737,333.874
+                            c-2.633,2.551-3.454,6.444-2.078,9.841c1.377,3.398,4.676,5.621,8.342,5.621h440.57c4.532,0,8.357-3.37,8.929-7.866l19.132-150.646
+                            C479.629,175.123,474.769,159.303,464.301,147.426z M68.468,331.336l59.246-57.423v57.423H68.468z M145.714,331.336v-74.869
+                            l57.951-56.168c18.388-17.822,42.617-27.637,68.225-27.637h64.883v73.386c0,3.069,1.564,5.927,4.149,7.581
+                            c2.584,1.654,5.833,1.878,8.622,0.59c16.233-7.492,34.552-8.623,51.583-3.185l23.619,7.542l-9.239,72.76H145.714z M434.053,185.287
+                            l-6.127,48.25l-60.874-60.875h55.878c3.266,0,6.254,1.35,8.413,3.8S434.465,182.047,434.053,185.287z M354.773,185.838
+                            l46.534,46.535c-15.38-3.893-31.401-3.612-46.534,0.746V185.838z M459.775,188.555l-18.134,142.781h-7.989l18.258-143.782
+                            c1.056-8.319-1.518-16.699-7.062-22.991s-13.533-9.901-21.919-9.901H271.89c-30.31,0-58.987,11.617-80.752,32.712L42.606,331.336
+                            H31.217l154.399-149.65c23.255-22.538,53.894-34.95,86.27-34.95h151.041c10.667,0,20.822,4.586,27.865,12.587
+                            C457.846,167.326,461.121,177.98,459.775,188.555z"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="24"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </div>
+                <div class="icon-btn" id="win-rr">
+                    <svg class="icon" viewBox="0 0 478 478">
+                        <path
+                            d="M464.301,147.426c-10.456-11.878-25.536-18.69-41.373-18.69H271.887c-37.079,0-72.166,14.214-98.798,40.025L2.737,333.874
+                            c-2.633,2.551-3.454,6.444-2.078,9.841c1.377,3.398,4.676,5.621,8.342,5.621h440.57c4.532,0,8.357-3.37,8.929-7.866l19.132-150.646
+                            C479.629,175.123,474.769,159.303,464.301,147.426z M68.468,331.336l59.246-57.423v57.423H68.468z M145.714,331.336v-74.869
+                            l57.951-56.168c18.388-17.822,42.617-27.637,68.225-27.637h64.883v73.386c0,3.069,1.564,5.927,4.149,7.581
+                            c2.584,1.654,5.833,1.878,8.622,0.59c16.233-7.492,34.552-8.623,51.583-3.185l23.619,7.542l-9.239,72.76H145.714z M434.053,185.287
+                            l-6.127,48.25l-60.874-60.875h55.878c3.266,0,6.254,1.35,8.413,3.8S434.465,182.047,434.053,185.287z M354.773,185.838
+                            l46.534,46.535c-15.38-3.893-31.401-3.612-46.534,0.746V185.838z M459.775,188.555l-18.134,142.781h-7.989l18.258-143.782
+                            c1.056-8.319-1.518-16.699-7.062-22.991s-13.533-9.901-21.919-9.901H271.89c-30.31,0-58.987,11.617-80.752,32.712L42.606,331.336
+                            H31.217l154.399-149.65c23.255-22.538,53.894-34.95,86.27-34.95h151.041c10.667,0,20.822,4.586,27.865,12.587
+                            C457.846,167.326,461.121,177.98,459.775,188.555z"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="24"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- DOORS -->
+        <div class="card">
+            <div class="card-title">Portas</div>
+            <div class="card-grid doors-grid">
+                <div class="icon-btn" id="door-fl">
+                    <svg 
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" 
+                        viewBox="0 0 24 24" id="car-door-4" 
+                        data-name="Line Color" xmlns="http://www.w3.org/2000/svg" 
+                        class="icon line-color">
+                        <path 
+                            d="M19,21H5a1,1,0,0,1-1-1V11.41a1,1,0,0,1,.29-.7l7.42-7.42a1,1,0,0,1,.7-.29H19a1,1,0,0,1,1,1V20A1,1,0,0,1,19,21ZM4.1,11H20" 
+                        >
+                    </svg>
+                </div>
+                <div class="icon-btn" id="door-hood"></div>
+                <div class="icon-btn" id="door-fr">
+                    <svg 
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" 
+                        viewBox="0 0 24 24" id="car-door-4" 
+                        data-name="Line Color" xmlns="http://www.w3.org/2000/svg" 
+                        class="icon line-color">
+                        <path 
+                            d="M4,20V4A1,1,0,0,1,5,3h6.59a1,1,0,0,1,.7.29l7.42,7.42a1,1,0,0,1,.29.7V20a1,1,0,0,1-1,1H5A1,1,0,0,1,4,20Zm0-9H19.9" 
+                        >
+                    </svg>
+                </div>
+                <div class="icon-btn" id="door-rl">
+                    <svg 
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" 
+                        viewBox="0 0 24 24" id="car-door-4" 
+                        data-name="Line Color" xmlns="http://www.w3.org/2000/svg" 
+                        class="icon line-color">
+                        <path 
+                            d="M19,21H5a1,1,0,0,1-1-1V11.41a1,1,0,0,1,.29-.7l7.42-7.42a1,1,0,0,1,.7-.29H19a1,1,0,0,1,1,1V20A1,1,0,0,1,19,21ZM4.1,11H20" 
+                        >
+                    </svg>
+                </div>
+                <div class="icon-btn" id="door-trunk"></div>
+                <div class="icon-btn" id="door-rr">
+                    <svg 
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" 
+                        viewBox="0 0 24 24" id="car-door-4" 
+                        data-name="Line Color" xmlns="http://www.w3.org/2000/svg" 
+                        class="icon line-color">
+                        <path 
+                            d="M4,20V4A1,1,0,0,1,5,3h6.59a1,1,0,0,1,.7.29l7.42,7.42a1,1,0,0,1,.29.7V20a1,1,0,0,1-1,1H5A1,1,0,0,1,4,20Zm0-9H19.9"
+                        >
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+         <!-- [3] SEATS -->
+        <div class="card">
+            <div class="card-title">Assentos</div>
+            <div class="card-grid">
+                <div class="icon-btn seat-btn" id="seat-driver">
+                    <svg 
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" 
+                        viewBox="0 0 24 24" id="car-door-4" 
+                        data-name="Line Color" xmlns="http://www.w3.org/2000/svg" 
+                        class="icon line-color">
+                        <path 
+                            d="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm0,2a8,8,0,0,1,7.38,4.92A29.93,29.93,0,0,0,12,8a29.63,29.63,0,0,0-7.4.94A8,8,0,0,1,12,4ZM4,12.67l1.11-.13A4.38,4.38,0,0,1,10,16.89v2.85A8,8,0,0,1,4,12.67Zm10,7.07V16.89a4.38,4.38,0,0,1,4.86-4.35l1.11.13A8,8,0,0,1,14,19.74Z"
+                        >
+                    </svg>
+                </div>
+                <div class="icon-btn seat-btn" id="seat-passenger">
+                    <svg 
+                        class="icon" viewBox="0 0 24 24"
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" >
+                        <!-- Cabeça -->
+                        <circle cx="12" cy="5" r="2"/>
+
+                        <!-- Tronco -->
+                        <path d="M9 9h6v4h-6z"/>
+
+                        <!-- Assento -->
+                        <path d="M7 13h10v6"/>
+
+                        <!-- Encosto (espelhado do motorista) -->
+                        <path d="M15 9v10"/>
+                    </svg>
+
+                </div>
+                <div class="icon-btn seat-btn" id="seat-rl">
+                    <svg 
+                        class="icon" viewBox="0 0 24 24"
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" >
+                        <!-- Cabeça -->
+                        <circle cx="12" cy="5" r="2"/>
+
+                        <!-- Tronco -->
+                        <path d="M9 9h6v4h-6z"/>
+
+                        <!-- Assento -->
+                        <path d="M7 13h10v6"/>
+
+                        <!-- Encosto (espelhado do motorista) -->
+                        <path d="M15 9v10"/>
+                    </svg>
+                </div>
+                <div class="icon-btn seat-btn" id="seat-rr">
+                    <svg 
+                        class="icon" viewBox="0 0 24 24"
+                        fill="none" 
+                        stroke="currentColor"
+                        width="800px" height="800px" >
+                        <!-- Cabeça -->
+                        <circle cx="12" cy="5" r="2"/>
+
+                        <!-- Tronco -->
+                        <path d="M9 9h6v4h-6z"/>
+
+                        <!-- Assento -->
+                        <path d="M7 13h10v6"/>
+
+                        <!-- Encosto (espelhado do motorista) -->
+                        <path d="M15 9v10"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- [4] LIGHTS -->
+        <!-- LIGHTS -->
+        <div class="card">
+            <div class="card-title">Luzes</div>
+
+            <div class="card-grid lights-grid">
+                <!-- Linha 1 -->
+                <div class="icon-btn" id="light-toggle"></div>
+                <div class="icon-btn" id="light-beam"></div>
+
+                <!-- Linha 2 -->
+                <div class="icon-btn xenon-btn" id="light-xenon"></div>
+            </div>
+        </div>
+
+
+        <!-- [5] AUXILIARY -->
+        <div class="card">
+            <div class="card-title">Auxiliar</div>
+            <div class="card-grid">
+                <div class="icon-btn" id="limiter">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M12 4a8 8 0 1 0 8 8"/>
+                        <path d="M12 12l4-2"/>
+                    </svg>
+                </div>
+                <div class="icon-btn" id="cruise">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M4 12h16"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- [6] NEON -->
+        <div class="card">
+            <div class="card-title">Néon</div>
+            <div class="card-grid disabled">
+                <div class="icon-btn"></div>
+                <div class="icon-btn"></div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

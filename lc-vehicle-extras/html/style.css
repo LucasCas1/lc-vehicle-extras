@@ -1,0 +1,194 @@
+/* =========================
+   RESET
+========================= */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: transparent;
+}
+
+/* =========================
+   PANEL
+========================= */
+#panel {
+    position: fixed;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 18, 18, 0.95);
+    border-radius: 12px;
+    padding: 14px;
+    color: #fff;
+    display: none;
+}
+
+/* =========================
+   HEADER
+========================= */
+.header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.title {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.close {
+    opacity: 0.6;
+    font-size: 12px;
+}
+
+/* =========================
+   VEHICLE INFO
+========================= */
+.vehicle-info {
+    text-align: center;
+    margin-bottom: 12px;
+    opacity: 0.85;
+}
+
+#vehicle-model {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+#vehicle-class {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    opacity: 0.7;
+}
+
+/* =========================
+   GRID PRINCIPAL
+========================= */
+.main-grid {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 12px;
+}
+
+/* =========================
+   CARD
+========================= */
+.card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 8px;
+    width: fit-content;
+    min-width: 90px;
+    min-height: 120px;
+}
+
+.card-title {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-bottom: 6px;
+}
+
+/* =========================
+   GRID PADRÃO (AUTO)
+========================= */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 42px);
+    gap: 6px;
+    justify-content: start;
+}
+
+/* =========================
+   DOORS — GRID FIXO 3x2
+========================= */
+.doors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    gap: 6px;
+    justify-content: start;
+}
+
+/* =========================
+   LIGHTS — GRID CORRETO
+========================= */
+.lights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 42px);
+    gap: 6px;
+    justify-content: start;
+}
+
+/* Xenon ocupa linha inteira */
+.xenon-btn {
+    grid-column: 1 / -1;
+}
+
+/* =========================
+   BOTÕES (FIXOS)
+========================= */
+.icon-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9aa0a6;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.icon-btn:active {
+    transform: scale(0.95);
+}
+
+.icon-btn.active {
+    color: #00c2ff;
+    background: rgba(0,194,255,0.15);
+    box-shadow: 0 0 8px rgba(0,194,255,0.4);
+}
+
+.icon-btn.disabled {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+/* =========================
+   SEATS
+========================= */
+.seat-btn {
+    border: 1px solid transparent;
+}
+
+.seat-btn.active {
+    border: 2px solid #00c2ff;
+    background: rgba(0,194,255,0.18);
+}
+
+/* =========================
+   SVG ICONS
+========================= */
+.icon {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Seats levemente maiores */
+.seat-btn .icon {
+    width: 26px;
+    height: 26px;
+}
