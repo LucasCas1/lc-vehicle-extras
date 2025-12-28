@@ -118,7 +118,7 @@
         <!-- DOORS -->
         <div class="card">
             <div class="card-title">Portas</div>
-            <div class="card-grid doors-grid">
+            <div class="card-grid center-grid">
                 <div class="icon-btn" id="door-fl">
                     <svg 
                         fill="none" 
@@ -136,8 +136,7 @@
                 <div class="icon-btn" id="door-fr">
                     <svg 
                         fill="none" 
-                        stroke="currentColor"
-                        width="800px" height="800px" 
+                        stroke="currentColor" 
                         viewBox="0 0 24 24" id="car-door-4" 
                         data-name="Line Color" xmlns="http://www.w3.org/2000/svg" 
                         class="icon line-color">
@@ -180,7 +179,7 @@
         <div class="card">
             <div class="card-title">Assentos</div>
             <div class="card-grid">
-                <div class="icon-btn seat-btn" id="seat-driver">
+                <div class="icon-btn seat-btn" id="seat-driver" data-seat="driver">
                     <svg 
                         fill="none" 
                         stroke="currentColor"
@@ -193,7 +192,7 @@
                         >
                     </svg>
                 </div>
-                <div class="icon-btn seat-btn" id="seat-passenger">
+                <div class="icon-btn seat-btn" id="seat-passenger" data-seat="passenger">
                     <svg 
                         class="icon" viewBox="0 0 24 24"
                         fill="none" 
@@ -213,7 +212,7 @@
                     </svg>
 
                 </div>
-                <div class="icon-btn seat-btn" id="seat-rl">
+                <div class="icon-btn seat-btn" id="seat-rl" data-seat="rl">
                     <svg 
                         class="icon" viewBox="0 0 24 24"
                         fill="none" 
@@ -232,7 +231,7 @@
                         <path d="M15 9v10"/>
                     </svg>
                 </div>
-                <div class="icon-btn seat-btn" id="seat-rr">
+                <div class="icon-btn seat-btn" id="seat-rr" data-seat="rr">
                     <svg 
                         class="icon" viewBox="0 0 24 24"
                         fill="none" 
@@ -255,25 +254,29 @@
         </div>
 
         <!-- [4] LIGHTS -->
-        <!-- LIGHTS -->
         <div class="card">
             <div class="card-title">Luzes</div>
 
             <div class="card-grid lights-grid">
                 <!-- Linha 1 -->
-                <div class="icon-btn" id="light-toggle"></div>
-                <div class="icon-btn" id="light-beam"></div>
+                <div class="icon-btn" id="light-toggle">
+                    <svg 
+                        fill="currentColor"
+                        stroke="currentColor"
+                        viewBox="0 0 256 256">        
+                        <path 
+                            d="M164,80a12.00028,12.00028,0,0,1,12-12h64a12,12,0,0,1,0,24H176A12.00028,12.00028,0,0,1,164,80Zm76,84H176a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm0-48H176a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24ZM148,64V192a20.02229,20.02229,0,0,1-20,20H88A84.001,84.001,0,0,1,4.002,127.36523C4.34326,81.39746,42.42969,44,88.90381,44H128A20.02229,20.02229,0,0,1,148,64Zm-24,4H88.90381C55.56543,68,28.24512,94.71094,28.002,127.543A59.99994,59.99994,0,0,0,88,188h36Z">
+                        </path> 
+                    </svg>
+                </div>
 
-                <!-- Linha 2 -->
-                <div class="icon-btn xenon-btn" id="light-xenon"></div>
             </div>
         </div>
-
 
         <!-- [5] AUXILIARY -->
         <div class="card">
             <div class="card-title">Auxiliar</div>
-            <div class="card-grid">
+            <div class="card-grid center-grid">
                 <div class="icon-btn" id="limiter">
                     <svg class="icon" viewBox="0 0 24 24">
                         <path d="M12 4a8 8 0 1 0 8 8"/>

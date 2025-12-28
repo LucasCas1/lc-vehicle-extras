@@ -103,7 +103,7 @@ body {
 /* =========================
    DOORS — GRID FIXO 3x2
 ========================= */
-.doors-grid {
+.center-grid {
     display: grid;
     grid-template-columns: repeat(3, 42px);
     gap: 6px;
@@ -120,10 +120,6 @@ body {
     justify-content: start;
 }
 
-/* Xenon ocupa linha inteira */
-.xenon-btn {
-    grid-column: 1 / -1;
-}
 
 /* =========================
    BOTÕES (FIXOS)
@@ -191,4 +187,25 @@ body {
 .seat-btn .icon {
     width: 26px;
     height: 26px;
+}
+
+.icon-btn svg {
+    width: 22px;
+    height: 22px;
+    color: #bfc6d1;
+    transition: color 0.2s ease;
+}
+
+.icon-btn.active svg {
+    color: #00c2ff;
+}
+
+.icon-btn.disabled svg {
+    color: #555;
+}
+
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
