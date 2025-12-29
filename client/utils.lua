@@ -40,3 +40,9 @@ function IsVehicleAllowed(vehicle)
     if class == 16 and Config.BlockedVehicles.Planes then return false end
     return true
 end
+
+-- Globais para compatibilidade (Legacy)
+VehicleExtras = {
+    cruise = true,
+    limiter = true
+}
