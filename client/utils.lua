@@ -41,8 +41,4 @@ function IsVehicleAllowed(vehicle)
     return true
 end
 
--- Globais para compatibilidade (Legacy)
-VehicleExtras = {
-    cruise = true,
-    limiter = true
-}
+

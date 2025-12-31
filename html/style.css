@@ -3,6 +3,8 @@
 ========================= */
 :root {
     --primary: #00f2ff;
+    --primary-rgb: 0, 242, 255;
+    /* RGB puro para uso em rgba() */
     --primary-dim: rgba(0, 242, 255, 0.15);
     --bg-glass: rgba(15, 15, 20, 0.25);
     /* Mais transparente (era 0.5) */
@@ -99,10 +101,7 @@ body {
     font-weight: 800;
     font-size: 18px;
     letter-spacing: -0.5px;
-    background: linear-gradient(90deg, #fff, #aab);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text-main);
 }
 
 .subtitle {
@@ -207,8 +206,8 @@ body {
 .icon-btn.active {
     background: var(--primary-dim);
     color: var(--primary);
-    border-color: rgba(0, 242, 255, 0.4);
-    box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+    border-color: rgba(var(--primary-rgb), 0.4);
+    box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.2);
     transform: translateY(-2px);
 }
 
@@ -236,6 +235,13 @@ body {
     opacity: 0.2;
     pointer-events: none;
     filter: grayscale(1);
+}
+
+.disabled-card {
+    opacity: 0.4;
+    pointer-events: none;
+    filter: grayscale(1);
+    position: relative;
 }
 
 /* =========================

@@ -1,6 +1,10 @@
 fx_version 'cerulean'
 game 'gta5'
 
+author 'Castro Scripts'
+description 'Sistema avançado de Controles de Veículos'
+version '0.9.0'
+
 ui_page 'html/index.html'
 
 files {
@@ -11,5 +15,6 @@ files {
 
 client_scripts {
     'config.lua',
-    'client/*.lua'
+    'client/utils.lua',
+    'client/extras.lua'
 }

@@ -27,7 +27,7 @@
         <div class="main-grid">
 
             <!-- WINDOWS -->
-            <div class="card">
+            <div class="card" id="card-windows">
                 <div class="card-header">Janelas</div>
                 <div class="card-grid">
                     <div class="icon-btn" id="win-fl"><svg class="icon">
@@ -46,7 +46,7 @@
             </div>
 
             <!-- DOORS -->
-            <div class="card">
+            <div class="card" id="card-doors">
                 <div class="card-header">Portas</div>
                 <div class="card-grid center-grid">
                     <div class="icon-btn" id="door-fl"><svg class="icon">
@@ -71,14 +71,14 @@
             </div>
 
             <!-- SEATS -->
-            <div class="card">
+            <div class="card" id="card-seats">
                 <div class="card-header">Assentos</div>
                 <div class="card-grid">
                     <div class="icon-btn seat-btn" id="seat-driver" data-seat="driver"><svg class="icon">
                             <use href="#icon-seat" />
                         </svg></div>
                     <div class="icon-btn seat-btn" id="seat-passenger" data-seat="passenger"><svg class="icon flip-x">
-                            <use href="#icon-seat" />
+                            <use href="#icon-seat-simple" />
                         </svg></div>
                     <div class="icon-btn seat-btn" id="seat-rl" data-seat="rl"><svg class="icon">
                             <use href="#icon-seat-simple" />
@@ -90,30 +90,36 @@
             </div>
 
             <!-- LIGHTS & EXTRAS -->
-            <div class="card">
-                <div class="card-header">Luzes & Aux.</div>
-                <div class="card-grid lights-grid">
+            <!-- SINALIZAÇÃO -->
+            <div class="card" id="card-signals">
+                <div class="card-header">Sinalização</div>
+                <div class="card-grid center-grid">
+                    <div class="icon-btn" id="sig-left" data-dir="left"><svg class="icon">
+                            <use href="#icon-arrow-left" />
+                        </svg></div>
                     <div class="icon-btn" id="light-toggle"><svg class="icon">
                             <use href="#icon-lights" />
                         </svg></div>
-                    <div class="icon-btn" id="limiter"><svg class="icon">
-                            <use href="#icon-limiter" />
+                    <div class="icon-btn" id="sig-right" data-dir="right"><svg class="icon">
+                            <use href="#icon-arrow-right" />
+                        </svg></div>
+
+                    <!-- Linha de baixo centralizada para o alerta -->
+                    <div class="icon-btn" style="grid-column: 2;" id="hazard"><svg class="icon">
+                            <use href="#icon-hazard" />
                         </svg></div>
                 </div>
             </div>
 
-            <!-- NEON (Futuro) -->
-            <div class="card">
-                <div class="card-header">Neon</div>
-                <div class="card-grid center-grid" id="neon-container">
-                    <div class="icon-btn"><svg class="icon">
-                            <use href="#icon-lights" />
+            <!-- MOTOR & LIMITADOR -->
+            <div class="card" id="card-limiter">
+                <div class="card-header">Motor / Limite</div>
+                <div class="card-grid" style="grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div class="icon-btn" id="engine-toggle" title="Ligar/Desligar Motor"><svg class="icon">
+                            <use href="#icon-engine" />
                         </svg></div>
-                    <div class="icon-btn"><svg class="icon">
-                            <use href="#icon-lights" />
-                        </svg></div>
-                    <div class="icon-btn"><svg class="icon">
-                            <use href="#icon-lights" />
+                    <div class="icon-btn" id="limiter" title="Limitador de Velocidade"><svg class="icon">
+                            <use href="#icon-limiter" />
                         </svg></div>
                 </div>
             </div>
@@ -182,10 +188,25 @@
                     d="M12 12l4-2" />
             </symbol>
 
-            <!-- CRUISE CONTROL -->
-            <symbol id="icon-cruise" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 12h16" />
+            <!-- ARROW LEFT -->
+            <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            </symbol>
+
+            <!-- ARROW RIGHT -->
+            <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+            </symbol>
+
+            <!-- HAZARD -->
+            <symbol id="icon-hazard" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+            </symbol>
+
+            <!-- ENGINE (POWER) -->
+            <symbol id="icon-engine" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                    d="M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13" />
             </symbol>
         </defs>
     </svg>

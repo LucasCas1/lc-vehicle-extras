@@ -58,12 +58,17 @@ window.addEventListener('message', (event) => {
         if (btn) btn.classList.toggle('active', data.active)
     }
 
-    // NEON
-    if (data.action === 'updateNeonState') {
-        const neonBtns = document.getElementById('neon-container')?.querySelectorAll('.icon-btn')
-        if (neonBtns) {
-            neonBtns.forEach(btn => btn.classList.toggle('active', data.active))
-        }
+    // MOTOR
+    if (data.action === 'updateEngineState') {
+        const btn = document.getElementById('engine-toggle')
+        if (btn) btn.classList.toggle('active', data.active)
+    }
+
+    // SINALIZAÇÃO
+    if (data.action === 'updateSignalState') {
+        document.getElementById('sig-left')?.classList.toggle('active', data.left)
+        document.getElementById('sig-right')?.classList.toggle('active', data.right)
+        document.getElementById('hazard')?.classList.toggle('active', data.hazard)
     }
 
     // JANELAS
@@ -82,34 +87,81 @@ window.addEventListener('message', (event) => {
         }
     }
 
-    // CONFIG DO VEÍCULO (Desabilitar botões inexistentes)
+    // CONFIG DO VEÍCULO (Info, Cores, Disponibilidade)
     if (data.action === 'setupVehicleConfig') {
-        // Portas
-        for (const [door, exists] of Object.entries(data.doors)) {
-            const btn = document.getElementById(`door-${door}`)
-            if (btn) {
-                if (!exists) btn.classList.add('disabled')
-                else btn.classList.remove('disabled')
+
+        // Info + Config
+        if (data.info) {
+            const modelEl = document.getElementById('vehicle-model')
+            const classEl = document.getElementById('vehicle-class')
+            if (modelEl) modelEl.textContent = data.info.model || 'Unknown'
+            if (classEl) classEl.textContent = data.info.class || 'Unknown'
+        }
+
+        if (data.config) {
+            // Textos
+            if (data.config.title) {
+                const el = document.querySelector('.title')
+                if (el) el.textContent = data.config.title
+            }
+            if (data.config.subtitle) {
+                const el = document.querySelector('.subtitle')
+                if (el) el.textContent = data.config.subtitle
+            }
+
+            // Cores
+            if (data.config.color) {
+                const hex = data.config.color
+                document.documentElement.style.setProperty('--primary', hex)
+
+                // Gera a versão Dim (transparente) automaticamente
+                const r = parseInt(hex.slice(1, 3), 16)
+                const g = parseInt(hex.slice(3, 5), 16)
+                const b = parseInt(hex.slice(5, 7), 16)
+                document.documentElement.style.setProperty('--primary-dim', `rgba(${r}, ${g}, ${b}, 0.15)`)
+            }
+
+            if (data.config.textColor) document.documentElement.style.setProperty('--text-main', data.config.textColor)
+            if (data.config.mutedColor) document.documentElement.style.setProperty('--text-muted', data.config.mutedColor)
+        }
+
+        // Portas (Desabilitar inexistentes)
+        if (data.doors) {
+            for (const [door, exists] of Object.entries(data.doors)) {
+                const btn = document.getElementById(`door-${door}`)
+                if (btn) btn.classList.toggle('disabled', !exists)
             }
         }
+
         // Assentos
-        for (const [seat, exists] of Object.entries(data.seats)) {
-            const btn = document.getElementById(`seat-${seat}`)
-            if (btn) {
-                if (!exists) btn.classList.add('disabled')
-                else btn.classList.remove('disabled')
+        if (data.seats) {
+            for (const [seat, exists] of Object.entries(data.seats)) {
+                const btn = document.getElementById(`seat-${seat}`)
+                if (btn) btn.classList.toggle('disabled', !exists)
             }
         }
+
         // Janelas
         if (data.windows) {
             for (const [win, exists] of Object.entries(data.windows)) {
                 const btn = document.getElementById(`win-${win}`)
-                if (btn) {
-                    if (!exists) btn.classList.add('disabled')
-                    else btn.classList.remove('disabled')
-                }
+                if (btn) btn.classList.toggle('disabled', !exists)
             }
         }
+
+        // Controle de visualização para Passageiros
+        const restrictedCards = ['#card-windows', '#card-doors', '#card-signals', '#card-limiter']
+
+        restrictedCards.forEach(selector => {
+            const el = document.querySelector(selector)
+            if (el) {
+                if (data.isDriver === false) {
+                    el.classList.add('disabled-card')
+                } else {
+                    el.classList.remove('disabled-card')
+                }
+            }
+        })
     }
 
 })
@@ -118,7 +170,7 @@ window.addEventListener('message', (event) => {
 // TECLAS (MENU ABERTO)
 // ======================================================
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || e.key === 'F7') {
+    if (e.key === 'Escape' || e.key.toLowerCase() === 'y') {
         send('close')
     }
 })
@@ -169,19 +221,24 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     }
 
-    // NEON (Assumindo que os botões dentro do card 'Neon' ativam o toggle geral)
-    // Precisamos identificar os botões de neon. No HTML eles não tinham ID específico, eram .disabled
-    // Vamos adicionar um listener genérico para o card de neon ou pegar pelo pai
-    const neonCard = document.querySelectorAll('.card')[4] // Quinto card é o Neon (índice 4) (?)
-    if (neonCard) {
-        const neonBtns = neonCard.querySelectorAll('.icon-btn')
-        neonBtns.forEach(btn => {
-            btn.classList.remove('disabled') // Reabilitar visualmente
-            btn.addEventListener('click', () => {
-                send('toggleNeon')
-            })
+    // MOTOR
+    const engineBtn = document.getElementById('engine-toggle')
+    if (engineBtn) {
+        engineBtn.addEventListener('click', () => {
+            send('toggleEngine')
         })
-        // Adicionar ID para facilitar updates
-        neonCard.querySelector('.card-grid').id = 'neon-container'
     }
+
+    // NEON (REMOVIDO)
+
+    // SINALIZAÇÃO
+    document.getElementById('sig-left')?.addEventListener('click', () =>
+        send('toggleIndicator', { dir: 'left' })
+    )
+    document.getElementById('sig-right')?.addEventListener('click', () =>
+        send('toggleIndicator', { dir: 'right' })
+    )
+    document.getElementById('hazard')?.addEventListener('click', () =>
+        send('toggleHazard')
+    )
 })

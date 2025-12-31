@@ -1,14 +1,31 @@
 -- =====================================================
 -- CONFIG & CONSTANTES
 -- =====================================================
-local Config = {
+local InternalConfig = {
     ShuffleLoopInterval = 1000, -- Intervalo de verificação para prevenir shuffle
-    PreventShuffleFlag = 184
+    PreventShuffleFlag = 184,
+    ExpectedConfigVersion = '1.0.0'
 }
+
+-- Validação de Versão
+if Config.Version ~= InternalConfig.ExpectedConfigVersion then
+    print('^1[LC-EXTRAS] AVISO: Versão do config.lua incompatível!^7')
+    print('^1esperado: ' .. InternalConfig.ExpectedConfigVersion .. ' | Encontrado: ' .. (Config.Version or 'Nulo') .. '^7')
+    print('^3Recomenda-se atualizar o config.lua para evitar erros.^7')
+end
 
 local WindowIndex = { fl = 0, fr = 1, rl = 2, rr = 3 }
 local DoorIndex   = { fl = 0, fr = 1, rl = 2, rr = 3, hood = 4, trunk = 5 }
 local SeatIndex   = { driver = -1, passenger = 0, rl = 1, rr = 2 }
+
+local VehicleClasses = {
+    [0] = 'Compacts', [1] = 'Sedans', [2] = 'SUVs', [3] = 'Coupes',
+    [4] = 'Muscle', [5] = 'Sports Classics', [6] = 'Sports', [7] = 'Super',
+    [8] = 'Motorcycles', [9] = 'Off-road', [10] = 'Industrial', [11] = 'Utility',
+    [12] = 'Vans', [13] = 'Cycles', [14] = 'Boats', [15] = 'Helicopters',
+    [16] = 'Planes', [17] = 'Service', [18] = 'Emergency', [19] = 'Military',
+    [20] = 'Commercial', [21] = 'Trains', [22] = 'Open Wheel'
+}
 
 -- Estado local
 local menuOpen = false
@@ -40,11 +57,11 @@ end
 -- =====================================================
 CreateThread(function()
     while true do
-        local sleep = Config.ShuffleLoopInterval
+        local sleep = InternalConfig.ShuffleLoopInterval
         local ped = PlayerPedId()
         
         if IsPedInAnyVehicle(ped, false) then
-            SetPedConfigFlag(ped, Config.PreventShuffleFlag, true)
+            SetPedConfigFlag(ped, InternalConfig.PreventShuffleFlag, true)
         else
             -- Se não estiver em veículo, podemos checar com menos frequência
             sleep = 2000 
@@ -61,8 +78,9 @@ end)
 local function SendLightsState(veh)
     local active = false
     if veh and veh ~= 0 then
-        local state, _ = GetVehicleLightsState(veh)
-        active = (state == 1)
+        -- GetVehicleLightsState retorna: bool retval, bool lightsOn, bool highbeamsOn
+        local _, lightsOn, _ = GetVehicleLightsState(veh)
+        active = (lightsOn == 1 or lightsOn == true)
     end
     SendNUIMessage({ action = 'updateLightsState', active = active })
 end
@@ -152,13 +170,19 @@ CreateThread(function()
     end
 end)
 
+local function SendLimiterState(veh)
+    -- Se veh for nil, assume false
+    local active = (LimiterState.active and LimiterState.vehicle == veh)
+    SendNUIMessage({ action = 'updateLimiterState', active = active })
+end
+
 local function ManageLimiter(veh)
     -- Se já estava ativo no mesmo veículo, desativa
     if LimiterState.active and LimiterState.vehicle == veh then
         LimiterState.active = false
         LimiterState.vehicle = nil
         SetEntityMaxSpeed(veh, 999.0) -- Remove limite
-        SendNUIMessage({ action = 'updateLimiterState', active = false })
+        SendLimiterState(veh)
         Notify('Limitador desativado')
     else
         -- Ativa
@@ -167,23 +191,21 @@ local function ManageLimiter(veh)
         -- Se não tiver limite salvo via comando, usa a atual
         if not targetSpeed then
             local current = GetEntitySpeed(veh)
-            print('[DEBUG] Limitador: Sem preset. Velocidade atual: ' .. current)
             if current < 2.0 then 
                 Notify('Velocidade muito baixa para travar', 'error')
                 return 
             end
             targetSpeed = current
         else
-            print('[DEBUG] Limitador: Usando preset salvo: ' .. targetSpeed)
+            -- Preset salvo
         end
         
         LimiterState.active = true
         LimiterState.vehicle = veh
         LimiterState.speed = targetSpeed -- Salva para o loop
         SetEntityMaxSpeed(veh, targetSpeed)
-        print('[DEBUG] Limitador: SetEntityMaxSpeed aplicado: ' .. targetSpeed)
         
-        SendNUIMessage({ action = 'updateLimiterState', active = true })
+        SendLimiterState(veh)
         
         local label = SpeedLabel() -- Função do utils.lua
         local displaySpeed = math.floor(FromMS(targetSpeed))
@@ -207,6 +229,12 @@ RegisterCommand('limitador', function(source, args)
         return
     end
 
+    -- Opção A: Validação de Segurança
+    if Config.MaxSpeed and input > Config.MaxSpeed then
+        Notify('Velocidade acima do permitido. Máximo: ' .. Config.MaxSpeed .. ' ' .. SpeedLabel(), 'error')
+        return
+    end
+
     -- Converte input (kmh/mph) para m/s
     local speedMS = ToMS(input) 
     
@@ -224,16 +252,21 @@ RegisterCommand('limitador', function(source, args)
     end
 end)
 
-local function SendNeonState(veh)
+local function SendSignalState(veh)
     if not veh or veh == 0 then return end
-    local anyOn = false
-    for i = 0, 3 do
-        if IsVehicleNeonLightEnabled(veh, i) then
-            anyOn = true
-            break
-        end
-    end
-    SendNUIMessage({ action = 'updateNeonState', active = anyOn })
+    
+    -- Revertendo para estado "Funcional":
+    -- Index 1 (Left?) -> Value 1
+    -- Index 0 (Right?) -> Value 2
+    
+    local lightsState = GetVehicleIndicatorLights(veh)
+    
+    SendNUIMessage({
+        action = 'updateSignalState',
+        left = (lightsState == 1 or lightsState == 3), -- Left é 1
+        right = (lightsState == 2 or lightsState == 3), -- Right é 2
+        hazard = (lightsState == 3)
+    })
 end
 
 local function SendVehicleConfig(veh)
@@ -269,81 +302,188 @@ local function SendVehicleConfig(veh)
         end
     end
     
+    -- Infos do Veículo
+    local modelHash = GetEntityModel(veh)
+    local displayName = GetDisplayNameFromVehicleModel(modelHash)
+    local labelText = GetLabelText(displayName)
+    local modelName = (labelText ~= 'NULL') and labelText or displayName
+
+    local classId = GetVehicleClass(veh)
+    local className = VehicleClasses[classId] or 'Unknown'
+
+    local ped = PlayerPedId()
+    local isDriver = (GetPedInVehicleSeat(veh, -1) == ped)
+
     SendNUIMessage({
         action = 'setupVehicleConfig',
         doors = doors,
         seats = seats,
-        windows = windows
+        windows = windows,
+        info = { model = modelName, class = className },
+        isDriver = isDriver,
+        config = {
+            title = Config.UITitle,
+            subtitle = Config.UISubtitle,
+            color = Config.PrimaryColor,
+            textColor = Config.TextColor,
+            mutedColor = Config.MutedColor
+        }
     })
 end
 
 -- =====================================================
--- NEON
+-- SINALIZAÇÃO
 -- =====================================================
-local function ManageNeon(veh)
-    -- Verifica estado atual (se qualquer um estiver ligado, assumimos que é para desligar)
-    local anyOn = false
-    for i = 0, 3 do
-        if IsVehicleNeonLightEnabled(veh, i) then
-            anyOn = true
-            break
-        end
+local function ManageIndicator(veh, dir)
+    -- dir: 'left' ou 'right'
+    local current = GetVehicleIndicatorLights(veh)
+    -- 0: Off, 1: Left, 2: Right, 3: Hazard
+    
+    if dir == 'left' then
+        -- Estado Step 816: Left sets Index 1.
+        local isLeftOn = (current == 1 or current == 3)
+        local newState = not isLeftOn
+        
+        SetVehicleIndicatorLights(veh, 1, newState) -- 1 = Left check
+        
+    elseif dir == 'right' then
+        -- Estado Step 816: Right sets Index 0.
+        local isRightOn = (current == 2 or current == 3)
+        local newState = not isRightOn
+        
+        SetVehicleIndicatorLights(veh, 0, newState) -- 0 = Right check
     end
+    
+    SendSignalState(veh)
+end
 
-    if anyOn then
-        -- Desligar todos
-        for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, false) end
-        SendNUIMessage({ action = 'updateNeonState', active = false })
+local function ManageHazard(veh)
+    local current = GetVehicleIndicatorLights(veh)
+    if current == 3 then
+        -- Desliga tudo se já estiver em alerta
+        SetVehicleIndicatorLights(veh, 0, false)
+        SetVehicleIndicatorLights(veh, 1, false)
     else
-        -- Ligar todos (Apenas se o veículo "deveria" ter, mas a API nativa não diz isso)
-        -- Togglando todos para verdadeiro
-        for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, true) end
-        SendNUIMessage({ action = 'updateNeonState', active = true })
+        -- Liga tudo
+        SetVehicleIndicatorLights(veh, 0, true)
+        SetVehicleIndicatorLights(veh, 1, true)
     end
+    SendSignalState(veh)
+end
+
+-- =====================================================
+-- MOTOR
+-- =====================================================
+
+local function SendEngineState(veh)
+    local active = false
+    if veh and veh ~= 0 then
+        active = GetIsVehicleEngineRunning(veh)
+    end
+    SendNUIMessage({ action = 'updateEngineState', active = active })
+end
+
+local function ManageEngine(veh)
+    if not veh or veh == 0 then return end
+    local isRunning = GetIsVehicleEngineRunning(veh)
+    local targetState = not isRunning
+    
+    -- Toggle INSTANTÂNEO (instant = true) para feedback visual imediato
+    SetVehicleEngineOn(veh, targetState, true, true) 
+    
+    -- Envia estado imediatamente
+    SendEngineState(veh)
 end
 
 -- =====================================================
 -- CONTROLE DO MENU
 -- =====================================================
 
+local function CloseMenu()
+    menuOpen = false
+    SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
+    SendNUIMessage({ action = 'close' })
+end
+
 local function OpenMenu()
-    local veh = GetCurrentVehicle(false)
+    local veh = GetCurrentVehicle(false) -- Permite Passageiros abrirem
     if not veh then return end
+    
+    -- Verifica se o veículo é permitido (Barcos, Helicópteros, etc)
+    if not IsVehicleAllowed(veh) then
+        Notify('Este veículo não possui sistema de extras acessível.', 'error')
+        return
+    end
 
     menuOpen = true
-    SetNuiFocus(true, true)
+    SetNuiFocus(true, true) -- Teclado e Mouse no NUI
+    
+    -- Se permitir dirigir, mantém inputs do jogo e inicia thread de controle
+    if Config.AllowDriveInMenu then
+        SetNuiFocusKeepInput(true)
+    else
+        SetNuiFocusKeepInput(false)
+    end
+    
     SendNUIMessage({ action = 'open' })
 
     SendLightsState(veh)
     SendSeatsState(veh)
     SendWindowsState(veh)
     SendDoorsState(veh)
-    SendLightsState(veh)
-    SendSeatsState(veh)
-    SendWindowsState(veh)
-    SendDoorsState(veh)
-    SendNeonState(veh)
+    SendSignalState(veh)
+    SendEngineState(veh) -- Sync Motor
+    SendLimiterState(veh) -- Sync Limitador
     SendVehicleConfig(veh)
+
+    -- Thread para gerenciar controles enquanto menu aberto
+    CreateThread(function()
+        while menuOpen do
+            -- Se permitir dirigir, precisamos bloquear Câmera e Ataque manualmente
+            if Config.AllowDriveInMenu then
+                -- Bloqueia movimento da câmera (Mouse Look)
+                DisableControlAction(0, 1, true) -- LookLeftRight
+                DisableControlAction(0, 2, true) -- LookUpDown
+                
+                -- Bloqueia Ataque/Clique
+                DisableControlAction(0, 24, true) -- Attack
+                DisableControlAction(0, 257, true) -- Attack 2
+            end
+
+            -- Desabilita ESC/Back SEMPRE para garantir o fechamento correto pelo script
+            DisableControlAction(0, 177, true)
+            DisableControlAction(0, 200, true)
+            
+            if IsDisabledControlJustPressed(0, 177) or IsDisabledControlJustPressed(0, 200) then
+                CloseMenu()
+            end
+            
+            -- Se NÃO permite dirigir, não precisamos de Wait(0) agressivo, pode ser maior?
+            -- Não, pois precisamos capturar o ESC instantaneamente. 
+            -- Mas se não estiver "Keeping Input", o jogo já pausa inputs nativamente?
+            -- SetNuiFocus(true, true) já bloqueia inputs de jogo SE KeepInput for false.
+            -- Porém, o ESC ainda precisa ser tratado para fechar o NUI.
+            Wait(0)
+        end
+    end)
 end
 
-local function CloseMenu()
-    menuOpen = false
-    SetNuiFocus(false, false)
-    SendNUIMessage({ action = 'close' })
-end
+
 
 RegisterCommand('extrasmenu', function()
     if menuOpen then CloseMenu() else OpenMenu() end
 end, false)
 
-RegisterKeyMapping('extrasmenu', 'Abrir/Fechar menu de extras do veículo', 'keyboard', 'F7')
+local menuKey = (Config and Config.MenuKey) or 'Y'
+RegisterKeyMapping('extrasmenu', 'Abrir/Fechar menu de extras do veículo', 'keyboard', menuKey)
 
 -- =====================================================
 -- CALLBACKS NUI (JANELAS, PORTAS, ETC)
 -- =====================================================
 
 RegisterNUICallback('toggleWindow', function(data, cb)
-    local veh = GetCurrentVehicle(false)
+    local veh = GetCurrentVehicle(true) -- Requer motorista
     if not veh then cb(false) return end
 
     local index = WindowIndex[data.window]
@@ -364,7 +504,7 @@ RegisterNUICallback('toggleWindow', function(data, cb)
 end)
 
 RegisterNUICallback('toggleDoor', function(data, cb)
-    local veh = GetCurrentVehicle(false)
+    local veh = GetCurrentVehicle(true) -- Requer motorista
     if not veh then cb(false) return end
 
     local index = DoorIndex[data.door]
@@ -382,7 +522,8 @@ RegisterNUICallback('toggleDoor', function(data, cb)
 end)
 
 RegisterNUICallback('changeSeat', function(data, cb)
-    local veh = GetCurrentVehicle(false)
+    -- Passageiros podem mudar de assento
+    local veh = GetCurrentVehicle(false) 
     if not veh then cb(false) return end
 
     local seat = SeatIndex[data.seat]
@@ -397,6 +538,7 @@ RegisterNUICallback('changeSeat', function(data, cb)
         
         Wait(50) -- Pequeno delay para atualizar estado
         SendSeatsState(veh)
+        SendVehicleConfig(veh) -- Atualiza permissões (isDriver)
         cb(true)
     else
         -- Opcional: Notificar que assento está ocupado
@@ -414,6 +556,13 @@ RegisterNUICallback('toggleLights', function(_, cb)
     cb(true)
 end)
 
+RegisterNUICallback('toggleEngine', function(_, cb)
+    local veh = GetCurrentVehicle(true)
+    if not veh then cb(false) return end
+    ManageEngine(veh)
+    cb(true)
+end)
+
 RegisterNUICallback('toggleLimiter', function(_, cb)
     local veh = GetCurrentVehicle(true)
     if not veh then cb(false) return end
@@ -422,11 +571,17 @@ RegisterNUICallback('toggleLimiter', function(_, cb)
     cb(true)
 end)
 
-RegisterNUICallback('toggleNeon', function(_, cb)
+RegisterNUICallback('toggleIndicator', function(data, cb)
     local veh = GetCurrentVehicle(true)
     if not veh then cb(false) return end
+    ManageIndicator(veh, data.dir)
+    cb(true)
+end)
 
-    ManageNeon(veh)
+RegisterNUICallback('toggleHazard', function(_, cb)
+    local veh = GetCurrentVehicle(true)
+    if not veh then cb(false) return end
+    ManageHazard(veh)
     cb(true)
 end)
 
