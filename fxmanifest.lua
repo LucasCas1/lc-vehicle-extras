@@ -5,6 +5,10 @@ author 'Castro Scripts'
 description 'Sistema avançado de Controles de Veículos'
 version '0.9.0'
 
+escrow_ignore { 
+'config.lua'
+}
+
 ui_page 'html/index.html'
 
 files {
@@ -18,3 +22,6 @@ client_scripts {
     'client/utils.lua',
     'client/extras.lua'
 }
+
+
+lua54 'yes'
