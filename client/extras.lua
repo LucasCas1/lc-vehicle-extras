@@ -159,7 +159,10 @@ CreateThread(function()
                      DisableControlAction(0, 71, true) -- Desativa Aceleração (W / RT)
                 end
             else
-                -- Desativa se sair do carro
+                -- Desativa se sair do carro (remove o limite da entidade para não ficar travado)
+                if DoesEntityExist(veh) then
+                    SetEntityMaxSpeed(veh, 999.0)
+                end
                 LimiterState.active = false
                 LimiterState.vehicle = nil
                 LimiterState.speed = 0.0
@@ -440,6 +443,12 @@ local function OpenMenu()
     -- Thread para gerenciar controles enquanto menu aberto
     CreateThread(function()
         while menuOpen do
+            -- Fecha automaticamente se saiu/morreu/trocou de veículo
+            if GetCurrentVehicle(false) ~= veh or IsEntityDead(PlayerPedId()) then
+                CloseMenu()
+                break
+            end
+
             -- Se permitir dirigir, precisamos bloquear Câmera e Ataque manualmente
             if Config.AllowDriveInMenu then
                 -- Bloqueia movimento da câmera (Mouse Look)
@@ -534,7 +543,7 @@ RegisterNUICallback('changeSeat', function(data, cb)
     if IsVehicleSeatFree(veh, seat) then
         TaskWarpPedIntoVehicle(PlayerPedId(), veh, seat)
         -- Reaplica a flag para garantir que não troque de novo indesejadamente
-        SetPedConfigFlag(PlayerPedId(), Config.PreventShuffleFlag, true)
+        SetPedConfigFlag(PlayerPedId(), InternalConfig.PreventShuffleFlag, true)
         
         Wait(50) -- Pequeno delay para atualizar estado
         SendSeatsState(veh)
@@ -550,7 +559,11 @@ RegisterNUICallback('toggleLights', function(_, cb)
     local veh = GetCurrentVehicle(true) -- Requer ser motorista
     if not veh then cb(false) return end
 
-    SetControlNormal(0, 74, 1.0) -- INPUT_VEH_HEADLIGHT (H)
+    -- Usa o nativo direto (funciona mesmo com a NUI segurando o input)
+    -- 3 = ligar / 4 = desligar, sem travar: o jogador ainda pode alternar com H
+    local _, lightsOn = GetVehicleLightsState(veh)
+    local isOn = (lightsOn == 1 or lightsOn == true)
+    SetVehicleLights(veh, isOn and 4 or 3)
     Wait(50)
     SendLightsState(veh)
     cb(true)

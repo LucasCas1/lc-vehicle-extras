@@ -1,16 +1,12 @@
--- QBCore automático (ou standalone)
-local hasQBCore = false
-QBCore = nil
-
-CreateThread(function()
-    if GetResourceState('qb-core') == 'started' then
-        QBCore = exports['qb-core']:GetCoreObject()
-        hasQBCore = true
-    end
-end)
+-- Notificação: Qbox (qbx_core) > QBCore > nativa (standalone)
+-- Verificado no momento da chamada para não depender da ordem de start dos resources.
+local QBCore = nil
 
 function Notify(msg, type)
-    if hasQBCore and QBCore then
+    if GetResourceState('qbx_core') == 'started' then
+        exports.qbx_core:Notify(msg, (type == nil or type == 'primary') and 'inform' or type)
+    elseif GetResourceState('qb-core') == 'started' then
+        QBCore = QBCore or exports['qb-core']:GetCoreObject()
         QBCore.Functions.Notify(msg, type or 'primary')
     else
         SetNotificationTextEntry("STRING")
