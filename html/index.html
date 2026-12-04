@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" style="background-color: transparent !important;">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -7,9 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body style="background-color: transparent !important;">
-
-
+<body>
 
     <div id="panel">
 
@@ -105,7 +103,7 @@
                         </svg></div>
 
                     <!-- Linha de baixo centralizada para o alerta -->
-                    <div class="icon-btn" style="grid-column: 2;" id="hazard"><svg class="icon">
+                    <div class="icon-btn hazard-slot" id="hazard"><svg class="icon">
                             <use href="#icon-hazard" />
                         </svg></div>
                 </div>
@@ -114,7 +112,7 @@
             <!-- MOTOR & LIMITADOR -->
             <div class="card" id="card-limiter">
                 <div class="card-header">Motor / Limite</div>
-                <div class="card-grid" style="grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div class="card-grid grid-2-wide">
                     <div class="icon-btn" id="engine-toggle" title="Ligar/Desligar Motor"><svg class="icon">
                             <use href="#icon-engine" />
                         </svg></div>
@@ -133,7 +131,7 @@
     SVG DEFINITIONS 
     Reuse these icons with <use href="#icon-name" />
 -->
-    <svg style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;">
+    <svg class="svg-sprite" aria-hidden="true">
         <defs>
             <!-- WINDOW ICON -->
             <symbol id="icon-window" viewBox="0 0 478 478">

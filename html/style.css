@@ -4,10 +4,8 @@
 :root {
     --primary: #00f2ff;
     --primary-rgb: 0, 242, 255;
-    /* RGB puro para uso em rgba() */
-    --primary-dim: rgba(0, 242, 255, 0.15);
-    --bg-glass: rgba(15, 15, 20, 0.25);
-    /* Mais transparente (era 0.5) */
+    /* RGB puro para uso em rgba() (atualizado pelo script.js conforme Config.PrimaryColor) */
+    --primary-dim: rgba(var(--primary-rgb), 0.15);
     --border-glass: rgba(255, 255, 255, 0.1);
     --text-main: #ffffff;
     --text-muted: #8b9bb4;
@@ -26,7 +24,6 @@ body {
     width: 100%;
     height: 100%;
     background: transparent !important;
-    background-color: transparent !important;
     overflow: hidden;
     user-select: none;
     font-family: 'Inter', 'Segoe UI', sans-serif;
@@ -34,7 +31,7 @@ body {
 
 
 /* =========================
-   PANEL (GLASSMORPHISM)
+   PANEL
 ========================= */
 #panel {
     position: fixed;
@@ -42,25 +39,19 @@ body {
     left: 50%;
     transform: translateX(-50%) scale(0.95);
 
-    /* GLASS EFFECT (Simplified to fix black screen) */
+    /* Fundo sólido com leve transparência (backdrop-filter removido: causa tela preta em algumas versões) */
     background: rgba(15, 15, 20, 0.85);
-    /* Fundo mais sÃ³lido mas com transparecia */
-    /* backdrop-filter removido pois causa tela preta em algumas versÃµes */
     border: 1px solid var(--border-glass);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-    /* Sombra mais leve */
 
     border-radius: 20px;
-    /* Mais arredondado */
     padding: 12px;
-    /* Padding reduzido (era 20px) */
     width: fit-content;
-    /* Garante que abrace o conteúdo */
 
     color: var(--text-main);
     display: none;
 
-    /* Animation */
+    /* Animação de entrada (só transform/opacity: roda no compositor) */
     animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -84,12 +75,8 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
-    /* Reduzido de 20px */
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding-bottom: 8px;
-    /* Reduzido de 12px */
-    padding-left: 4px;
-    padding-right: 4px;
+    padding: 0 4px 8px;
 }
 
 .title-group {
@@ -170,9 +157,13 @@ body {
     grid-template-columns: repeat(3, 44px);
 }
 
-.lights-grid {
-    grid-template-columns: 44px;
-    /* Stack vertical */
+.grid-2-wide {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.hazard-slot {
+    grid-column: 2;
 }
 
 /* =========================
@@ -188,7 +179,8 @@ body {
     justify-content: center;
     color: var(--text-muted);
     cursor: pointer;
-    transition: all 0.2s ease;
+    /* Só propriedades baratas (nada de box-shadow/filter em transição) */
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     border: 1px solid transparent;
 }
 
@@ -211,9 +203,11 @@ body {
     transform: translateY(-2px);
 }
 
+/* Brilho fixo; a pulsação anima só opacity (compositor, sem repaint por frame) */
 .icon-btn.active svg {
     filter: drop-shadow(0 0 6px var(--primary));
     animation: pulseIcon 2s infinite ease-in-out;
+    will-change: opacity;
 }
 
 @keyframes pulseIcon {
@@ -221,12 +215,10 @@ body {
     0%,
     100% {
         opacity: 1;
-        filter: drop-shadow(0 0 6px var(--primary));
     }
 
     50% {
         opacity: 0.7;
-        filter: drop-shadow(0 0 10px var(--primary));
     }
 }
 
@@ -251,7 +243,6 @@ body {
     width: 20px;
     height: 20px;
     fill: none;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Flips for correct orientation */
@@ -286,4 +277,13 @@ body {
     border-radius: 3px;
     font-weight: bold;
     color: rgba(255, 255, 255, 0.6);
+}
+
+/* Hidden SVG sprite */
+.svg-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
 }

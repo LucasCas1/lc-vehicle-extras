@@ -1,244 +1,169 @@
 // ======================================================
 // UTIL
 // ======================================================
+const RESOURCE = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'lc-vehicle-extras'
+
 function send(action, data = {}) {
-    fetch(`https://${GetParentResourceName()}/${action}`, {
+    fetch(`https://${RESOURCE}/${action}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         body: JSON.stringify(data)
-    })
+    }).catch(() => { /* callback indisponível (ex.: resource reiniciando) */ })
+}
+
+// Converte '#rgb' / '#rrggbb' em 'r, g, b'. Retorna null se o formato não for hex.
+function hexToRgb(hex) {
+    let h = String(hex).trim().replace('#', '')
+    if (h.length === 3) h = h.split('').map(c => c + c).join('')
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null
+    const n = parseInt(h, 16)
+    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`
+}
+
+// ======================================================
+// CACHE DE ELEMENTOS (consultado uma vez só)
+// ======================================================
+const $ = (id) => document.getElementById(id)
+const root = document.documentElement
+
+const el = {
+    panel: $('panel'),
+    model: $('vehicle-model'),
+    vclass: $('vehicle-class'),
+    title: document.querySelector('.title'),
+    subtitle: document.querySelector('.subtitle'),
+    lights: $('light-toggle'),
+    limiter: $('limiter'),
+    engine: $('engine-toggle'),
+    sigLeft: $('sig-left'),
+    sigRight: $('sig-right'),
+    hazard: $('hazard'),
+    seatBtns: Array.from(document.querySelectorAll('.seat-btn')),
+    restrictedCards: ['card-windows', 'card-doors', 'card-signals', 'card-limiter'].map($).filter(Boolean)
+}
+
+const byPrefix = (prefix, keys) => Object.fromEntries(keys.map(k => [k, $(`${prefix}-${k}`)]))
+const windows = byPrefix('win', ['fl', 'fr', 'rl', 'rr'])
+const doors = byPrefix('door', ['fl', 'fr', 'rl', 'rr', 'hood', 'trunk'])
+const seats = byPrefix('seat', ['driver', 'passenger', 'rl', 'rr'])
+
+const toggle = (node, cls, on) => { if (node) node.classList.toggle(cls, !!on) }
+
+function applyMap(map, states, cls, invert = false) {
+    if (!states) return
+    for (const [key, value] of Object.entries(states)) {
+        toggle(map[key], cls, invert ? !value : value)
+    }
 }
 
 // ======================================================
 // LUA → NUI
 // ======================================================
-window.addEventListener('message', (event) => {
-    const data = event.data
+let configApplied = false
 
-    if (data.action === 'open') {
-        const panel = document.getElementById('panel')
-        if (panel) {
-            panel.style.display = 'block'
-            // Simular atualização de info do veículo (placeholder)
-            // No futuro, o Lua pode mandar { model: 'T20', class: 'Super' }
-            if (data.vehicleInfo) {
-                document.getElementById('vehicle-model').innerText = data.vehicleInfo.model || 'UNKNOWN'
-                document.getElementById('vehicle-class').innerText = data.vehicleInfo.class || 'CAR'
-            }
-        }
+function applyConfig(config) {
+    if (!config || configApplied) return
+    configApplied = true
+
+    if (config.closeKey) closeKey = String(config.closeKey).toLowerCase()
+    if (config.title && el.title) el.title.textContent = config.title
+    if (config.subtitle && el.subtitle) el.subtitle.textContent = config.subtitle
+
+    if (config.color) {
+        root.style.setProperty('--primary', config.color)
+        const rgb = hexToRgb(config.color)
+        if (rgb) root.style.setProperty('--primary-rgb', rgb)
     }
+    if (config.textColor) root.style.setProperty('--text-main', config.textColor)
+    if (config.mutedColor) root.style.setProperty('--text-muted', config.mutedColor)
+}
 
-    if (data.action === 'close') {
-        const panel = document.getElementById('panel')
-        if (panel) panel.style.display = 'none'
-    }
+const handlers = {
+    open(data) {
+        if (el.panel) el.panel.style.display = 'block'
+        // Estado inicial agrupado em uma única mensagem
+        if (Array.isArray(data.updates)) data.updates.forEach(dispatch)
+    },
 
-    // FAROL
-    if (data.action === 'updateLightsState') {
-        const btn = document.getElementById('light-toggle')
-        if (btn) btn.classList.toggle('active', data.active)
-    }
+    close() {
+        if (el.panel) el.panel.style.display = 'none'
+    },
 
-    // ASSENTOS
-    // ASSENTOS
-    if (data.action === 'updateSeatsState') {
-        document.querySelectorAll('.seat-btn').forEach(btn => {
-            btn.classList.remove('active')
-        })
+    updateLightsState(data) { toggle(el.lights, 'active', data.active) },
+    updateLimiterState(data) { toggle(el.limiter, 'active', data.active) },
+    updateEngineState(data) { toggle(el.engine, 'active', data.active) },
 
-        if (data.active) {
-            const btn = document.querySelector(`.seat-btn[data-seat="${data.active}"]`)
-            if (btn) btn.classList.add('active')
-        }
-    }
+    updateSeatsState(data) {
+        el.seatBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.seat === data.active))
+    },
 
-    // LIMITADOR (Speed)
-    if (data.action === 'updateLimiterState') {
-        const btn = document.getElementById('limiter')
-        if (btn) btn.classList.toggle('active', data.active)
-    }
+    updateSignalState(data) {
+        toggle(el.sigLeft, 'active', data.left)
+        toggle(el.sigRight, 'active', data.right)
+        toggle(el.hazard, 'active', data.hazard)
+    },
 
-    // MOTOR
-    if (data.action === 'updateEngineState') {
-        const btn = document.getElementById('engine-toggle')
-        if (btn) btn.classList.toggle('active', data.active)
-    }
+    updateWindowsState(data) { applyMap(windows, data.states, 'active') },
+    updateDoorsState(data) { applyMap(doors, data.states, 'active') },
 
-    // SINALIZAÇÃO
-    if (data.action === 'updateSignalState') {
-        document.getElementById('sig-left')?.classList.toggle('active', data.left)
-        document.getElementById('sig-right')?.classList.toggle('active', data.right)
-        document.getElementById('hazard')?.classList.toggle('active', data.hazard)
-    }
-
-    // JANELAS
-    if (data.action === 'updateWindowsState') {
-        for (const [win, active] of Object.entries(data.states)) {
-            const btn = document.getElementById(`win-${win}`)
-            if (btn) btn.classList.toggle('active', active)
-        }
-    }
-
-    // PORTAS
-    if (data.action === 'updateDoorsState') {
-        for (const [door, active] of Object.entries(data.states)) {
-            const btn = document.getElementById(`door-${door}`)
-            if (btn) btn.classList.toggle('active', active)
-        }
-    }
-
-    // CONFIG DO VEÍCULO (Info, Cores, Disponibilidade)
-    if (data.action === 'setupVehicleConfig') {
-
-        // Info + Config
+    setupVehicleConfig(data) {
         if (data.info) {
-            const modelEl = document.getElementById('vehicle-model')
-            const classEl = document.getElementById('vehicle-class')
-            if (modelEl) modelEl.textContent = data.info.model || 'Unknown'
-            if (classEl) classEl.textContent = data.info.class || 'Unknown'
+            if (el.model) el.model.textContent = data.info.model || 'Unknown'
+            if (el.vclass) el.vclass.textContent = data.info.class || 'Unknown'
         }
 
-        if (data.config) {
-            // Textos
-            if (data.config.title) {
-                const el = document.querySelector('.title')
-                if (el) el.textContent = data.config.title
-            }
-            if (data.config.subtitle) {
-                const el = document.querySelector('.subtitle')
-                if (el) el.textContent = data.config.subtitle
-            }
+        applyConfig(data.config)
 
-            // Cores
-            if (data.config.color) {
-                const hex = data.config.color
-                document.documentElement.style.setProperty('--primary', hex)
+        // Desabilita o que o veículo não tem
+        applyMap(doors, data.doors, 'disabled', true)
+        applyMap(seats, data.seats, 'disabled', true)
+        applyMap(windows, data.windows, 'disabled', true)
 
-                // Gera a versão Dim (transparente) automaticamente
-                const r = parseInt(hex.slice(1, 3), 16)
-                const g = parseInt(hex.slice(3, 5), 16)
-                const b = parseInt(hex.slice(5, 7), 16)
-                document.documentElement.style.setProperty('--primary-dim', `rgba(${r}, ${g}, ${b}, 0.15)`)
-            }
-
-            if (data.config.textColor) document.documentElement.style.setProperty('--text-main', data.config.textColor)
-            if (data.config.mutedColor) document.documentElement.style.setProperty('--text-muted', data.config.mutedColor)
-        }
-
-        // Portas (Desabilitar inexistentes)
-        if (data.doors) {
-            for (const [door, exists] of Object.entries(data.doors)) {
-                const btn = document.getElementById(`door-${door}`)
-                if (btn) btn.classList.toggle('disabled', !exists)
-            }
-        }
-
-        // Assentos
-        if (data.seats) {
-            for (const [seat, exists] of Object.entries(data.seats)) {
-                const btn = document.getElementById(`seat-${seat}`)
-                if (btn) btn.classList.toggle('disabled', !exists)
-            }
-        }
-
-        // Janelas
-        if (data.windows) {
-            for (const [win, exists] of Object.entries(data.windows)) {
-                const btn = document.getElementById(`win-${win}`)
-                if (btn) btn.classList.toggle('disabled', !exists)
-            }
-        }
-
-        // Controle de visualização para Passageiros
-        const restrictedCards = ['#card-windows', '#card-doors', '#card-signals', '#card-limiter']
-
-        restrictedCards.forEach(selector => {
-            const el = document.querySelector(selector)
-            if (el) {
-                if (data.isDriver === false) {
-                    el.classList.add('disabled-card')
-                } else {
-                    el.classList.remove('disabled-card')
-                }
-            }
-        })
+        // Passageiros não controlam janelas/portas/sinalização/motor
+        const passenger = data.isDriver === false
+        el.restrictedCards.forEach(card => card.classList.toggle('disabled-card', passenger))
     }
+}
 
-})
+function dispatch(data) {
+    const fn = data && handlers[data.action]
+    if (fn) fn(data)
+}
+
+window.addEventListener('message', (event) => dispatch(event.data))
 
 // ======================================================
 // TECLAS (MENU ABERTO)
 // ======================================================
+// closeKey vem do Config.MenuKey (só é enviado quando a NUI segura o teclado;
+// com AllowDriveInMenu o próprio keymapping do jogo já fecha o menu)
+let closeKey = null
+
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || e.key.toLowerCase() === 'y') {
-        send('close')
-    }
+    if (e.key === 'Escape' || (closeKey && e.key.toLowerCase() === closeKey)) send('close')
 })
 
 // ======================================================
 // CLIQUES
 // ======================================================
-document.addEventListener('DOMContentLoaded', () => {
+for (const [key, btn] of Object.entries(windows)) {
+    btn?.addEventListener('click', () => send('toggleWindow', { window: key }))
+}
 
-    // JANELAS
-    document.querySelectorAll('[id^="win-"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const id = btn.id.replace('win-', '')
-            send('toggleWindow', { window: id })
-        })
+for (const [key, btn] of Object.entries(doors)) {
+    btn?.addEventListener('click', () => send('toggleDoor', { door: key }))
+}
+
+el.seatBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const seat = btn.dataset.seat
+        if (seat) send('changeSeat', { seat })
     })
-
-    // PORTAS
-    document.querySelectorAll('[id^="door-"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const id = btn.id.replace('door-', '')
-            send('toggleDoor', { door: id })
-        })
-    })
-
-    // ASSENTOS
-    document.querySelectorAll('.seat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const seat = btn.dataset.seat
-            if (!seat) return
-            send('changeSeat', { seat })
-        })
-    })
-
-    // FAROL
-    const lightToggle = document.getElementById('light-toggle')
-    if (lightToggle) {
-        lightToggle.addEventListener('click', () => {
-            send('toggleLights')
-        })
-    }
-
-    // LIMITADOR (Auxiliar)
-    const limiter = document.getElementById('limiter')
-    if (limiter) {
-        limiter.addEventListener('click', () => {
-            send('toggleLimiter')
-        })
-    }
-
-    // MOTOR
-    const engineBtn = document.getElementById('engine-toggle')
-    if (engineBtn) {
-        engineBtn.addEventListener('click', () => {
-            send('toggleEngine')
-        })
-    }
-
-    // NEON (REMOVIDO)
-
-    // SINALIZAÇÃO
-    document.getElementById('sig-left')?.addEventListener('click', () =>
-        send('toggleIndicator', { dir: 'left' })
-    )
-    document.getElementById('sig-right')?.addEventListener('click', () =>
-        send('toggleIndicator', { dir: 'right' })
-    )
-    document.getElementById('hazard')?.addEventListener('click', () =>
-        send('toggleHazard')
-    )
 })
+
+el.lights?.addEventListener('click', () => send('toggleLights'))
+el.limiter?.addEventListener('click', () => send('toggleLimiter'))
+el.engine?.addEventListener('click', () => send('toggleEngine'))
+el.sigLeft?.addEventListener('click', () => send('toggleIndicator', { dir: 'left' }))
+el.sigRight?.addEventListener('click', () => send('toggleIndicator', { dir: 'right' }))
+el.hazard?.addEventListener('click', () => send('toggleHazard'))
