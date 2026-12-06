@@ -1,12 +1,16 @@
 fx_version 'cerulean'
 game 'gta5'
+lua54 'yes'
 
-author 'Castro Scripts'
+author 'LucasCas'
 description 'Sistema avançado de Controles de Veículos'
-version '0.9.0'
+version '1.0.0'
 
-escrow_ignore { 
-'config.lua'
+dependency 'ox_lib'
+
+escrow_ignore {
+    'config.lua',
+    'locales/*.lua'
 }
 
 ui_page 'html/index.html'
@@ -17,11 +21,11 @@ files {
     'html/script.js'
 }
 
+shared_script '@ox_lib/init.lua'
+
 client_scripts {
     'config.lua',
+    'locales/*.lua',
     'client/utils.lua',
     'client/extras.lua'
 }
-
-
-lua54 'yes'

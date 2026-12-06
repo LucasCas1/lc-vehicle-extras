@@ -65,7 +65,6 @@ function applyConfig(config) {
     if (!config || configApplied) return
     configApplied = true
 
-    if (config.closeKey) closeKey = String(config.closeKey).toLowerCase()
     if (config.title && el.title) el.title.textContent = config.title
     if (config.subtitle && el.subtitle) el.subtitle.textContent = config.subtitle
 
@@ -76,12 +75,29 @@ function applyConfig(config) {
     }
     if (config.textColor) root.style.setProperty('--text-main', config.textColor)
     if (config.mutedColor) root.style.setProperty('--text-muted', config.mutedColor)
+
+    // Traduções: data-i18n troca o texto, data-i18n-title troca a dica (title)
+    if (config.locale) {
+        document.querySelectorAll('[data-i18n]').forEach(node => {
+            const text = config.locale[node.dataset.i18n]
+            if (text) node.textContent = text
+        })
+        document.querySelectorAll('[data-i18n-title]').forEach(node => {
+            const text = config.locale[node.dataset.i18nTitle]
+            if (text) node.title = text
+        })
+    }
 }
 
 const handlers = {
     open(data) {
         if (el.panel) el.panel.style.display = 'block'
         // Estado inicial agrupado em uma única mensagem
+        if (Array.isArray(data.updates)) data.updates.forEach(dispatch)
+    },
+
+    // Sync periódico/após ações: só o que mudou, em uma mensagem
+    batch(data) {
         if (Array.isArray(data.updates)) data.updates.forEach(dispatch)
     },
 
@@ -135,12 +151,8 @@ window.addEventListener('message', (event) => dispatch(event.data))
 // ======================================================
 // TECLAS (MENU ABERTO)
 // ======================================================
-// closeKey vem do Config.MenuKey (só é enviado quando a NUI segura o teclado;
-// com AllowDriveInMenu o próprio keymapping do jogo já fecha o menu)
-let closeKey = null
-
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || (closeKey && e.key.toLowerCase() === closeKey)) send('close')
+    if (e.key === 'Escape') send('close')
 })
 
 // ======================================================

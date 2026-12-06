@@ -1,21 +1,40 @@
--- Notificação: Qbox (qbx_core) > QBCore > nativa (standalone)
--- Verificado no momento da chamada para não depender da ordem de start dos resources.
-local QBCore = nil
+-- =====================================================
+-- IDIOMA
+-- =====================================================
+local lang = (Locales and Locales[Config.Locale]) or (Locales and Locales['pt-br']) or {}
 
-function Notify(msg, type)
-    if GetResourceState('qbx_core') == 'started' then
-        exports.qbx_core:Notify(msg, (type == nil or type == 'primary') and 'inform' or type)
-    elseif GetResourceState('qb-core') == 'started' then
-        QBCore = QBCore or exports['qb-core']:GetCoreObject()
-        QBCore.Functions.Notify(msg, type or 'primary')
-    else
-        SetNotificationTextEntry("STRING")
-        AddTextComponentString(msg)
-        DrawNotification(false, false)
+---Retorna o texto traduzido; argumentos extras são aplicados com string.format.
+---@param key string
+---@return string
+function L(key, ...)
+    local text = lang[key] or key
+    if select('#', ...) > 0 then
+        return text:format(...)
     end
+    return text
 end
 
--- Conversões
+---Todas as chaves de UI (prefixo ui_) para enviar à NUI.
+function GetUILocale()
+    local ui = {}
+    for k, v in pairs(lang) do
+        if k:sub(1, 3) == 'ui_' then ui[k] = v end
+    end
+    return ui
+end
+
+-- =====================================================
+-- NOTIFICAÇÃO (ox_lib)
+-- =====================================================
+local notifyTypes = { primary = 'inform', inform = 'inform', success = 'success', error = 'error', warning = 'warning' }
+
+function Notify(msg, type)
+    lib.notify({ description = msg, type = notifyTypes[type or 'primary'] or 'inform' })
+end
+
+-- =====================================================
+-- VELOCIDADE
+-- =====================================================
 function ToMS(speed)
     return Config.SpeedUnit == 'kmh' and speed / 3.6 or speed / 2.237
 end
@@ -28,7 +47,9 @@ function SpeedLabel()
     return Config.SpeedUnit == 'kmh' and 'km/h' or 'mph'
 end
 
--- Bloqueio por tipo
+-- =====================================================
+-- BLOQUEIO POR TIPO
+-- =====================================================
 function IsVehicleAllowed(vehicle)
     local class = GetVehicleClass(vehicle)
     if class == 14 and Config.BlockedVehicles.Boats then return false end
@@ -36,5 +57,3 @@ function IsVehicleAllowed(vehicle)
     if class == 16 and Config.BlockedVehicles.Planes then return false end
     return true
 end
-
-
